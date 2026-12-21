@@ -145,17 +145,27 @@
   const plural = (n) => `${n} ${n === 1 ? "work" : "works"}`;
   let openerCard = null;
 
-  // fill each category card with thumbnails and a count
+  // count per category + glow that follows the mouse
   document.querySelectorAll(".cat-card").forEach((card) => {
-    const f = card.dataset.filter;
-    const items = projects.filter((p) => inCat(p, f));
-    const bg = card.querySelector(".cat-bg");
-    items.map((p) => p.querySelector(".vthumb img")?.getAttribute("src")).filter(Boolean).slice(0, 3).forEach((src) => {
-      const im = document.createElement("img"); im.src = src; im.alt = ""; im.loading = "lazy"; bg.appendChild(im);
-    });
-    if (!items.length) card.classList.add("is-empty");
+    const items = projects.filter((p) => inCat(p, card.dataset.filter));
     card.querySelector(".cat-count").textContent = items.length ? plural(items.length) : "Coming soon";
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--gx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--gy", `${e.clientY - r.top}px`);
+    });
   });
+
+  // card animations only run while the cards are on screen
+  const arts = document.querySelectorAll(".art");
+  if (reduceMotion) arts.forEach((a) => { a.pauseAnimations?.(); a.setCurrentTime?.(5); });
+  else if ("IntersectionObserver" in window) {
+    const artIO = new IntersectionObserver((entries) => entries.forEach((en) => {
+      en.target.classList.toggle("is-off", !en.isIntersecting);
+      if (en.isIntersecting) en.target.unpauseAnimations?.(); else en.target.pauseAnimations?.();
+    }));
+    arts.forEach((a) => artIO.observe(a));
+  }
 
   const showCategory = (f) => {
     filters.forEach((b) => b.classList.toggle("is-active", b.dataset.filter === f));
