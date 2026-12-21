@@ -134,11 +134,44 @@
   /* ---------- Work filters ---------- */
   const filters = document.querySelectorAll(".filter");
   const projects = document.querySelectorAll(".project");
+  const emptyMsg = document.querySelector(".work-empty");
   filters.forEach((btn) => btn.addEventListener("click", () => {
     filters.forEach((b) => b.classList.toggle("is-active", b === btn));
     const f = btn.dataset.filter;
-    projects.forEach((p) => p.classList.toggle("is-hidden", f !== "all" && p.dataset.cat !== f));
+    let shown = 0;
+    projects.forEach((p) => {
+      const hide = f !== "all" && p.dataset.cat !== f;
+      p.classList.toggle("is-hidden", hide);
+      if (!hide) { shown++; p.classList.add("is-in"); }
+    });
+    if (emptyMsg) emptyMsg.hidden = shown > 0;
   }));
+
+  /* ---------- Video popup ---------- */
+  const modal = document.querySelector(".vmodal");
+  const frame = modal?.querySelector(".vframe");
+  let lastFocus = null;
+  const openVideo = (btn) => {
+    const yt = btn.dataset.yt, ig = btn.dataset.ig;
+    const src = yt
+      ? `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&playsinline=1&modestbranding=1`
+      : `https://www.instagram.com/reel/${ig}/embed/`;
+    frame.innerHTML = `<iframe src="${src}" title="${btn.getAttribute("aria-label")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    lastFocus = btn;
+    modal.hidden = false;
+    document.body.classList.add("modal-open");
+    modal.querySelector(".vmodal-close").focus();
+  };
+  const closeVideo = () => {
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    frame.innerHTML = "";
+    document.body.classList.remove("modal-open");
+    lastFocus?.focus();
+  };
+  document.querySelectorAll(".vthumb").forEach((b) => b.addEventListener("click", () => openVideo(b)));
+  modal?.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", closeVideo));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeVideo(); });
 
   /* ---------- Links still waiting for a real URL ---------- */
   document.querySelectorAll("[data-todo], .project-link").forEach((a) => {
