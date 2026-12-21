@@ -132,20 +132,58 @@
   });
 
   /* ---------- Work filters ---------- */
+  /* ---------- Work: category cards → gallery ---------- */
   const filters = document.querySelectorAll(".filter");
-  const projects = document.querySelectorAll(".project");
+  const projects = [...document.querySelectorAll(".project")];
   const emptyMsg = document.querySelector(".work-empty");
-  filters.forEach((btn) => btn.addEventListener("click", () => {
-    filters.forEach((b) => b.classList.toggle("is-active", b === btn));
-    const f = btn.dataset.filter;
+  const catWrap = document.querySelector(".work-cats");
+  const gallery = document.querySelector(".work-gallery");
+  const galleryTitle = gallery?.querySelector(".gallery-title .grad");
+  const galleryCount = gallery?.querySelector(".gallery-title small");
+  const inCat = (p, f) => f === "all" || p.dataset.cat === f;
+  const plural = (n) => `${n} ${n === 1 ? "work" : "works"}`;
+
+  // fill each category card with thumbnails and a count
+  document.querySelectorAll(".cat-card").forEach((card) => {
+    const f = card.dataset.filter;
+    const items = projects.filter((p) => inCat(p, f));
+    const bg = card.querySelector(".cat-bg");
+    const imgs = items.map((p) => p.querySelector(".vthumb img")?.getAttribute("src")).filter(Boolean);
+    const pick = f === "all" ? [imgs[0], imgs[4], imgs[1], imgs[6]].filter(Boolean) : imgs.slice(0, 3);
+    pick.forEach((src) => { const im = document.createElement("img"); im.src = src; im.alt = ""; im.loading = "lazy"; bg.appendChild(im); });
+    if (!items.length) card.classList.add("is-empty");
+    card.querySelector(".cat-count").textContent = items.length ? plural(items.length) : "Coming soon";
+  });
+
+  const showCategory = (f) => {
+    filters.forEach((b) => b.classList.toggle("is-active", b.dataset.filter === f));
     let shown = 0;
     projects.forEach((p) => {
-      const hide = f !== "all" && p.dataset.cat !== f;
+      const hide = !inCat(p, f);
       p.classList.toggle("is-hidden", hide);
-      if (!hide) { shown++; p.classList.add("is-in"); }
+      if (!hide) shown++;
     });
     if (emptyMsg) emptyMsg.hidden = shown > 0;
-  }));
+    const label = [...filters].find((b) => b.dataset.filter === f)?.textContent || "Everything";
+    if (galleryTitle) galleryTitle.textContent = label;
+    if (galleryCount) galleryCount.textContent = shown ? plural(shown) : "";
+  };
+  const openGallery = (f) => {
+    showCategory(f);
+    catWrap.hidden = true;
+    gallery.hidden = false;
+    document.getElementById("work").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    setTimeout(layout, 50); // page height changed: re-measure pinned sections
+  };
+  const closeGallery = () => {
+    gallery.hidden = true;
+    catWrap.hidden = false;
+    document.getElementById("work").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    setTimeout(layout, 50);
+  };
+  document.querySelectorAll(".cat-card").forEach((c) => c.addEventListener("click", () => openGallery(c.dataset.filter)));
+  filters.forEach((btn) => btn.addEventListener("click", () => { showCategory(btn.dataset.filter); setTimeout(layout, 50); }));
+  gallery?.querySelector(".back-btn").addEventListener("click", closeGallery);
 
   /* ---------- Video popup ---------- */
   const modal = document.querySelector(".vmodal");
