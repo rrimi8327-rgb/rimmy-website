@@ -475,6 +475,28 @@ body.menu-open .menu li:nth-child(6) a { transition-delay: .25s; }
 .ad-h1 { --hx: 240px; } .ad-h2 { --hx: 256px; animation-delay: 1.1s; } .ad-h3 { --hx: 232px; animation-delay: 2.1s; } .ad-h4 { --hx: 58px; animation-delay: 1.6s; }
 @keyframes adH { 0% { opacity: 0; transform: translate(var(--hx), 330px) scale(.8); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--hx) + 10px), 200px) scale(1.5); } }
 
+/* --- Branding case study: pages stacked like a PDF --- */
+.case-study { grid-column: 1 / -1; width: min(1120px, 100%); margin: 0 auto; }
+.cs-head { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; align-items: end; margin-bottom: 30px; }
+.case-study .cs-head .label { margin-bottom: 10px; }
+.cs-head .label i { font-style: normal; color: var(--violet-2); }
+.cs-title { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(40px, 5vw, 72px); line-height: .95; }
+.case-study .cs-meta p { color: #cfc9e2; font-size: 15px; line-height: 1.6; margin-bottom: 14px; }
+.cs-tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
+.cs-tags li { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(139, 92, 246, .1); color: var(--lilac); }
+.cs-doc {
+  display: flex; flex-direction: column; border-radius: 18px; overflow: hidden;
+  background: #111; border: 1px solid rgba(196, 181, 253, .18);
+  box-shadow: 0 0 0 1px rgba(139, 92, 246, .12), 0 40px 120px -40px rgba(139, 92, 246, .55);
+}
+.cs-doc img { display: block; width: 100%; height: auto; background: #18122b; }
+.case-study .cs-end { text-align: center; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 22px; }
+.cs-end i { font-style: normal; color: var(--violet-2); }
+@media (max-width: 760px) {
+  .cs-head { grid-template-columns: 1fr; }
+  .cs-doc { border-radius: 12px; }
+}
+
 /* --- Graphic design --- */
 .ag-type { font-family: var(--display) !important; font-size: 28px; fill: #fff; letter-spacing: .02em; }
 
