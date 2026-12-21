@@ -132,25 +132,27 @@
   });
 
   /* ---------- Work filters ---------- */
-  /* ---------- Work: category cards → gallery ---------- */
-  const filters = document.querySelectorAll(".filter");
+  /* ---------- Work: category cards → full-screen work page ---------- */
+  const panel = document.querySelector(".work-panel");
+  if (panel) document.body.appendChild(panel); // keep it clear of section stacking
+  const filters = panel ? panel.querySelectorAll(".filter") : [];
   const projects = [...document.querySelectorAll(".project")];
-  const emptyMsg = document.querySelector(".work-empty");
-  const catWrap = document.querySelector(".work-cats");
-  const gallery = document.querySelector(".work-gallery");
-  const galleryTitle = gallery?.querySelector(".gallery-title .grad");
-  const galleryCount = gallery?.querySelector(".gallery-title small");
-  const inCat = (p, f) => f === "all" || p.dataset.cat === f;
+  const emptyMsg = panel?.querySelector(".work-empty");
+  const workGrid = panel?.querySelector(".work-grid");
+  const galleryTitle = panel?.querySelector(".gallery-title .grad");
+  const galleryCount = panel?.querySelector(".gallery-title small");
+  const inCat = (p, f) => p.dataset.cat === f;
   const plural = (n) => `${n} ${n === 1 ? "work" : "works"}`;
+  let openerCard = null;
 
   // fill each category card with thumbnails and a count
   document.querySelectorAll(".cat-card").forEach((card) => {
     const f = card.dataset.filter;
     const items = projects.filter((p) => inCat(p, f));
     const bg = card.querySelector(".cat-bg");
-    const imgs = items.map((p) => p.querySelector(".vthumb img")?.getAttribute("src")).filter(Boolean);
-    const pick = f === "all" ? [imgs[0], imgs[4], imgs[1], imgs[6]].filter(Boolean) : imgs.slice(0, 3);
-    pick.forEach((src) => { const im = document.createElement("img"); im.src = src; im.alt = ""; im.loading = "lazy"; bg.appendChild(im); });
+    items.map((p) => p.querySelector(".vthumb img")?.getAttribute("src")).filter(Boolean).slice(0, 3).forEach((src) => {
+      const im = document.createElement("img"); im.src = src; im.alt = ""; im.loading = "lazy"; bg.appendChild(im);
+    });
     if (!items.length) card.classList.add("is-empty");
     card.querySelector(".cat-count").textContent = items.length ? plural(items.length) : "Coming soon";
   });
@@ -164,26 +166,41 @@
       if (!hide) shown++;
     });
     if (emptyMsg) emptyMsg.hidden = shown > 0;
-    const label = [...filters].find((b) => b.dataset.filter === f)?.textContent || "Everything";
+    const label = [...filters].find((b) => b.dataset.filter === f)?.textContent || "";
     if (galleryTitle) galleryTitle.textContent = label;
     if (galleryCount) galleryCount.textContent = shown ? plural(shown) : "";
+    if (workGrid) { workGrid.classList.remove("is-switching"); void workGrid.offsetWidth; workGrid.classList.add("is-switching"); }
+    if (panel) panel.scrollTop = 0;
   };
-  const openGallery = (f) => {
+
+  const openPanel = (f, card) => {
+    openerCard = card || null;
     showCategory(f);
-    catWrap.hidden = true;
-    gallery.hidden = false;
-    document.getElementById("work").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
-    setTimeout(layout, 50); // page height changed: re-measure pinned sections
+    panel.classList.remove("is-closing");
+    panel.hidden = false;
+    root.classList.add("panel-open");
+    history.pushState({ workPanel: f }, "", `#work-${f}`);
+    panel.querySelector(".panel-close").focus({ preventScroll: true });
   };
-  const closeGallery = () => {
-    gallery.hidden = true;
-    catWrap.hidden = false;
-    document.getElementById("work").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
-    setTimeout(layout, 50);
+  const closePanel = (fromHistory) => {
+    if (!panel || panel.hidden) return;
+    panel.classList.add("is-closing");
+    setTimeout(() => {
+      panel.hidden = true;
+      panel.classList.remove("is-closing");
+      root.classList.remove("panel-open");
+      openerCard?.focus({ preventScroll: true });
+    }, reduceMotion ? 0 : 320);
+    if (!fromHistory && history.state && history.state.workPanel) history.back();
   };
-  document.querySelectorAll(".cat-card").forEach((c) => c.addEventListener("click", () => openGallery(c.dataset.filter)));
-  filters.forEach((btn) => btn.addEventListener("click", () => { showCategory(btn.dataset.filter); setTimeout(layout, 50); }));
-  gallery?.querySelector(".back-btn").addEventListener("click", closeGallery);
+
+  document.querySelectorAll(".cat-card").forEach((c) => c.addEventListener("click", () => openPanel(c.dataset.filter, c)));
+  filters.forEach((btn) => btn.addEventListener("click", () => {
+    showCategory(btn.dataset.filter);
+    history.replaceState({ workPanel: btn.dataset.filter }, "", `#work-${btn.dataset.filter}`);
+  }));
+  panel?.querySelector(".panel-close").addEventListener("click", () => closePanel(false));
+  window.addEventListener("popstate", () => closePanel(true)); // phone/browser back button closes it too
 
   /* ---------- Video popup ---------- */
   const modal = document.querySelector(".vmodal");
@@ -197,19 +214,25 @@
     frame.innerHTML = `<iframe src="${src}" title="${btn.getAttribute("aria-label")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     lastFocus = btn;
     modal.hidden = false;
-    document.body.classList.add("modal-open");
+    root.classList.add("modal-open");
     modal.querySelector(".vmodal-close").focus();
   };
   const closeVideo = () => {
-    if (!modal || modal.hidden) return;
+    if (!modal || modal.hidden) return false;
     modal.hidden = true;
     frame.innerHTML = "";
-    document.body.classList.remove("modal-open");
+    root.classList.remove("modal-open");
     lastFocus?.focus();
+    return true;
   };
   document.querySelectorAll(".vthumb").forEach((b) => b.addEventListener("click", () => openVideo(b)));
   modal?.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", closeVideo));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeVideo(); });
+
+  // Esc closes the video first, then the work page
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!closeVideo()) closePanel(false);
+  });
 
   /* ---------- Links still waiting for a real URL ---------- */
   document.querySelectorAll("[data-todo], .project-link").forEach((a) => {

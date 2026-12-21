@@ -160,19 +160,9 @@
         </div>
 
         <div class="work-cats reveal" aria-label="Work categories">
-          <button class="cat-card" type="button" data-filter="all" aria-label="Open Everything">
-            <span class="cat-bg" aria-hidden="true"></span>
-            <span class="cat-num mono">01</span>
-            <span class="cat-count mono"></span>
-            <span class="cat-body">
-              <span class="cat-title">Everything</span>
-              <span class="cat-line">Designs, videos, all of it.</span>
-              <span class="cat-open mono">Open <i>&rarr;</i></span>
-            </span>
-          </button>
           <button class="cat-card" type="button" data-filter="video" aria-label="Open Video Editing">
             <span class="cat-bg" aria-hidden="true"></span>
-            <span class="cat-num mono">02</span>
+            <span class="cat-num mono">01</span>
             <span class="cat-count mono"></span>
             <span class="cat-body">
               <span class="cat-title">Video Editing</span>
@@ -182,7 +172,7 @@
           </button>
           <button class="cat-card" type="button" data-filter="digital" aria-label="Open Digital Creatives">
             <span class="cat-bg" aria-hidden="true"></span>
-            <span class="cat-num mono">03</span>
+            <span class="cat-num mono">02</span>
             <span class="cat-count mono"></span>
             <span class="cat-body">
               <span class="cat-title">Digital Creatives</span>
@@ -192,7 +182,7 @@
           </button>
           <button class="cat-card" type="button" data-filter="graphic" aria-label="Open Graphic Design">
             <span class="cat-bg" aria-hidden="true"></span>
-            <span class="cat-num mono">04</span>
+            <span class="cat-num mono">03</span>
             <span class="cat-count mono"></span>
             <span class="cat-body">
               <span class="cat-title">Graphic Design</span>
@@ -202,7 +192,7 @@
           </button>
           <button class="cat-card" type="button" data-filter="branding" aria-label="Open Branding">
             <span class="cat-bg" aria-hidden="true"></span>
-            <span class="cat-num mono">05</span>
+            <span class="cat-num mono">04</span>
             <span class="cat-count mono"></span>
             <span class="cat-body">
               <span class="cat-title">Branding</span>
@@ -212,18 +202,25 @@
           </button>
         </div>
 
-        <div class="work-gallery" hidden>
-          <div class="gallery-bar">
-            <button class="back-btn mono" type="button"><i>&larr;</i> All categories</button>
-            <div class="filters" role="tablist" aria-label="Filter projects">
-            <button class="filter is-active" type="button" data-filter="all">Everything</button>
-            <button class="filter" type="button" data-filter="video">Video Editing</button>
-            <button class="filter" type="button" data-filter="digital">Digital Creatives</button>
-            <button class="filter" type="button" data-filter="graphic">Graphic Design</button>
-            <button class="filter" type="button" data-filter="branding">Branding</button>
+        <div class="work-panel" role="dialog" aria-modal="true" aria-label="Rimpa's work" hidden>
+          <div class="panel-head">
+            <div class="panel-head-in">
+              <div>
+                <p class="label mono">Rimpa / Selected work</p>
+                <h3 class="gallery-title"><span class="grad">Video Editing</span> <small class="mono"></small></h3>
+              </div>
+              <button class="panel-close" type="button" aria-label="Close and go back"><span></span><span></span></button>
+            </div>
+            <div class="panel-tabs">
+              <div class="filters" role="tablist" aria-label="Work categories">
+                <button class="filter is-active" type="button" data-filter="video">Video Editing</button>
+                <button class="filter" type="button" data-filter="digital">Digital Creatives</button>
+                <button class="filter" type="button" data-filter="graphic">Graphic Design</button>
+                <button class="filter" type="button" data-filter="branding">Branding</button>
+              </div>
             </div>
           </div>
-          <h3 class="gallery-title"><span class="grad">Everything</span> <small class="mono"></small></h3>
+          <div class="panel-body">
         <div class="work-grid">
           <article class="project video-card reveal" data-cat="video">
             <button class="vthumb" type="button" data-yt="S38vn_ek5us" aria-label="Play video: How much CO₂ do ships actually emit?">
@@ -308,6 +305,7 @@
           </article>
         </div>
         <p class="work-empty mono" hidden>New work in this category is on its way. Check back soon.</p>
+          </div>
         </div>
       </div>
     </section>
