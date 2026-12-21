@@ -5,13 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rimpa — Graphic Designer & Video Editor</title>
   <meta name="description" content="Rimpa is a graphic designer and video editor in New Delhi. I make things look interesting and stories worth watching." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%23e0302a'/></svg>" />
+  <meta name="theme-color" content="#07060c" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%238b5cf6'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat+Brush&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+
+  <!-- Ambient lights -->
+  <div class="ambient" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span></div>
+  <div class="spotlight" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
 
   <!-- Mouse trail -->
   <div class="cursor" aria-hidden="true"></div>
@@ -41,6 +47,8 @@
     <!-- 01 HERO -->
     <section class="hero" id="home">
       <h1 class="sr-only">Hello, meet Rimpa. Graphic Designer and Video Editor.</h1>
+
+      <div class="hero-glow" aria-hidden="true"></div>
 
       <div class="hero-word hero-hello" data-depth="18" aria-hidden="true">HELLO</div>
 
@@ -85,6 +93,8 @@
       </div>
 
       <p class="hero-sub mono">Curious mind. Creative hands.<br />Always making something.</p>
+
+      <a href="#about" class="scroll-hint mono" aria-label="Scroll to about"><span></span>Scroll</a>
     </section>
 
     <!-- 02 ABOUT -->
@@ -105,30 +115,30 @@
           <p>From experimenting with layouts and colours to playing around with frames, music, and motion, I love exploring different ways to bring an idea to life.</p>
           <p>I sketch, I experiment, I make mistakes, I try again. And somewhere along the way, something interesting happens.</p>
           <p>For me, creativity isn't just about making things look good. It's about finding a different way to look at things.</p>
-          <p class="hand">A little curious. A little experimental. A whole lot creative.</p>
+          <p class="quote-text">A little curious. A little experimental. A whole lot creative.</p>
         </div>
       </div>
     </section>
 
     <!-- 03 WHAT I DO -->
-    <section class="services section section-red" id="services">
+    <section class="services section section-glow" id="services">
       <div class="wrap">
         <p class="label mono reveal">03 / My kind of creative chaos</p>
-        <h2 class="display reveal">Different mediums.<br />Same creative obsession.</h2>
+        <h2 class="display reveal">Different mediums.<br /><span class="grad">Same creative obsession.</span></h2>
         <div class="service-grid">
-          <article class="service reveal">
+          <article class="service card reveal">
             <span class="service-num">01</span>
             <h3>Graphic Design</h3>
             <p class="service-hook mono">Making ideas impossible to ignore.</p>
             <p>Layouts, colours, typography, compositions. I love bringing these little pieces together to create visuals that catch the eye and communicate an idea.</p>
           </article>
-          <article class="service reveal">
+          <article class="service card reveal">
             <span class="service-num">02</span>
             <h3>Video Editing</h3>
             <p class="service-hook mono">Because every frame has something to say.</p>
             <p>I enjoy taking raw footage and turning it into something more. Finding the right cuts, matching the rhythm, playing with visuals, and making every frame count.</p>
           </article>
-          <article class="service reveal">
+          <article class="service card reveal">
             <span class="service-num">03</span>
             <h3>Visual Storytelling</h3>
             <p class="service-hook mono">Not just what you see, but what you feel.</p>
@@ -200,12 +210,12 @@
     </section>
 
     <!-- 05 EXPERIENCE -->
-    <section class="experience section section-ink" id="experience">
+    <section class="experience section section-deep" id="experience">
       <div class="wrap">
         <div class="section-head">
           <div class="reveal">
             <p class="label mono">05 / The journey so far</p>
-            <h2 class="display">Places, people<br />&amp; projects.</h2>
+            <h2 class="display">Places, people<br /><span class="grad">&amp; projects.</span></h2>
           </div>
           <p class="section-intro reveal">Every place I've worked has added something to my creative journey. Different projects, different challenges, and plenty of opportunities to learn.</p>
         </div>
@@ -243,7 +253,7 @@
         </div>
 
         <div class="skill-grid">
-          <div class="skill-card reveal">
+          <div class="skill-card card reveal">
             <p class="label mono">The creative side</p>
             <h3>Graphic Design</h3>
             <ul>
@@ -253,7 +263,7 @@
               <li>Branding &amp; Visual Communication</li>
             </ul>
           </div>
-          <div class="skill-card reveal">
+          <div class="skill-card card reveal">
             <p class="label mono">The creative side</p>
             <h3>Video &amp; Motion</h3>
             <ul>
@@ -263,7 +273,7 @@
               <li>Video Composition</li>
             </ul>
           </div>
-          <div class="skill-card reveal">
+          <div class="skill-card card reveal">
             <p class="label mono">The human side</p>
             <h3>Soft Skills</h3>
             <ul class="chips">
@@ -278,74 +288,114 @@
             </ul>
           </div>
         </div>
-      </div>
 
-      <div class="marquee" aria-label="Creative software and AI tools: Adobe Photoshop, Adobe Illustrator, Adobe After Effects, Adobe Premiere Pro, Canva, ChatGPT, Claude">
-        <div class="marquee-track" aria-hidden="true">
-          <span>Photoshop</span><i>✦</i><span>Illustrator</span><i>✦</i><span>After Effects</span><i>✦</i><span>Premiere Pro</span><i>✦</i><span>Canva</span><i>✦</i><span>ChatGPT</span><i>✦</i><span>Claude</span><i>✦</i>
-          <span>Photoshop</span><i>✦</i><span>Illustrator</span><i>✦</i><span>After Effects</span><i>✦</i><span>Premiere Pro</span><i>✦</i><span>Canva</span><i>✦</i><span>ChatGPT</span><i>✦</i><span>Claude</span><i>✦</i>
+        <div class="tools reveal">
+          <p class="label mono">My digital playground / Creative software &amp; AI tools</p>
+          <ul class="tool-list">
+            <li class="tool"><span class="tool-ic ic-pr">Pr</span>Premiere Pro</li>
+            <li class="tool"><span class="tool-ic ic-ae">Ae</span>After Effects</li>
+            <li class="tool"><span class="tool-ic ic-ps">Ps</span>Photoshop</li>
+            <li class="tool"><span class="tool-ic ic-ai">Ai</span>Illustrator</li>
+            <li class="tool"><span class="tool-ic ic-cl">✳</span>Claude</li>
+            <li class="tool"><span class="tool-ic ic-gpt">◎</span>ChatGPT</li>
+            <li class="tool"><span class="tool-ic ic-mg">M</span>Magnific AI</li>
+            <li class="tool"><span class="tool-ic ic-vid">▶</span>AI Video Models</li>
+          </ul>
         </div>
       </div>
-      <p class="marquee-label mono wrap">My digital playground / Creative software &amp; AI tools</p>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>Premiere Pro</span><i>✦</i><span>After Effects</span><i>✦</i><span>Photoshop</span><i>✦</i><span>Illustrator</span><i>✦</i><span>Claude</span><i>✦</i><span>ChatGPT</span><i>✦</i><span>Magnific AI</span><i>✦</i><span>AI Video Models</span><i>✦</i>
+          <span>Premiere Pro</span><i>✦</i><span>After Effects</span><i>✦</i><span>Photoshop</span><i>✦</i><span>Illustrator</span><i>✦</i><span>Claude</span><i>✦</i><span>ChatGPT</span><i>✦</i><span>Magnific AI</span><i>✦</i><span>AI Video Models</span><i>✦</i>
+        </div>
+      </div>
     </section>
 
-    <!-- 07 DESIGN PROCESS -->
-    <section class="process section" id="process">
-      <div class="wrap">
-        <div class="section-head">
-          <div class="reveal">
+    <!-- 07 DESIGN PROCESS — Premiere Pro style, pinned -->
+    <section class="process pin-section" id="process" data-min-scroll="4.5">
+      <div class="pin">
+        <div class="wrap process-top">
+          <div>
             <p class="label mono">07 / What goes on before the pixels</p>
-            <h2 class="display">A good design starts<br /><span class="outline">before the first click.</span></h2>
+            <h2 class="display display-sm">A good design starts <span class="grad">before the first click.</span></h2>
           </div>
-          <p class="section-intro reveal">I don't believe in jumping straight into the software. Every design starts with an idea, a little curiosity, and a lot of questions. Here's how I usually turn an idea into a visual.</p>
+          <p class="section-intro">I don't believe in jumping straight into the software. Every design starts with an idea, a little curiosity, and a lot of questions. Here's how I usually turn an idea into a visual.</p>
         </div>
 
-        <ol class="steps">
-          <li class="step reveal"><span class="step-num">01</span><h3>Get the picture.</h3><p class="mono">First, understand the why.</p><p>What's the idea? Who is it for? What are we trying to communicate? I start by understanding the brief before thinking about how it should look.</p></li>
-          <li class="step reveal"><span class="step-num">02</span><h3>Go down the rabbit hole.</h3><p class="mono">Find inspiration. Explore possibilities.</p><p>References, moodboards, visual styles, random ideas. I explore different directions until something starts clicking.</p></li>
-          <li class="step reveal"><span class="step-num">03</span><h3>Connect the dots.</h3><p class="mono">Turn thoughts into a direction.</p><p>This is where I start bringing things together. Colours, typography, layouts, composition, and the overall visual mood.</p></li>
-          <li class="step reveal"><span class="step-num">04</span><h3>Make some magic.</h3><p class="mono">Time to bring the idea to life.</p><p>I move into the design stage, experiment with elements, test different compositions, and start building the actual visual.</p></li>
-          <li class="step reveal"><span class="step-num">05</span><h3>Obsess over details.</h3><p class="mono">Because the little things matter.</p><p>I revisit the design, move things around, make adjustments, refine the details, and keep improving until everything feels right.</p></li>
-          <li class="step reveal"><span class="step-num">06</span><h3>Ready, set, deliver.</h3><p class="mono">From an idea to a finished visual.</p><p>Once everything comes together, I prepare the final artwork in the formats needed for its intended use.</p></li>
-        </ol>
-        <p class="hand take reveal">My take: the first idea is not always the best one. Sometimes the magic happens when you experiment a little more.</p>
+        <!-- Program monitor: steps side by side -->
+        <div class="monitor">
+          <div class="monitor-track" data-track>
+            <article class="step"><span class="step-num">01</span><h3>Get the picture.</h3><p class="mono">First, understand the why.</p><p>What's the idea? Who is it for? What are we trying to communicate? I start by understanding the brief before thinking about how it should look.</p></article>
+            <article class="step"><span class="step-num">02</span><h3>Go down the rabbit hole.</h3><p class="mono">Find inspiration. Explore possibilities.</p><p>References, moodboards, visual styles, random ideas. I explore different directions until something starts clicking.</p></article>
+            <article class="step"><span class="step-num">03</span><h3>Connect the dots.</h3><p class="mono">Turn thoughts into a direction.</p><p>This is where I start bringing things together. Colours, typography, layouts, composition, and the overall visual mood.</p></article>
+            <article class="step"><span class="step-num">04</span><h3>Make some magic.</h3><p class="mono">Time to bring the idea to life.</p><p>I move into the design stage, experiment with elements, test different compositions, and start building the actual visual.</p></article>
+            <article class="step"><span class="step-num">05</span><h3>Obsess over details.</h3><p class="mono">Because the little things matter.</p><p>I revisit the design, move things around, make adjustments, refine the details, and keep improving until everything feels right.</p></article>
+            <article class="step"><span class="step-num">06</span><h3>Ready, set, deliver.</h3><p class="mono">From an idea to a finished visual.</p><p>Once everything comes together, I prepare the final artwork in the formats needed for its intended use.</p></article>
+          </div>
+        </div>
+
+        <!-- Timeline panel -->
+        <div class="pp wrap" aria-hidden="true">
+          <div class="pp-head mono">
+            <span class="pp-tab"><i></i>Sequence 01 · Design_Process</span>
+            <span class="pp-tc">00:00:00:00</span>
+          </div>
+          <div class="pp-body">
+            <div class="pp-labels mono">
+              <span class="pp-ruler-gap"></span>
+              <span>V2</span><span>V1</span><span>A1</span><span>A2</span>
+            </div>
+            <div class="pp-tracks">
+              <div class="pp-content"></div>
+              <div class="pp-playhead"><span></span></div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
+    <div class="process-take wrap reveal">
+      <p class="quote-text">My take: the first idea is not always the best one. Sometimes the magic happens when you experiment a little more.</p>
+    </div>
 
-    <!-- 08 VIDEO PROCESS -->
-    <section class="video section section-ink" id="video">
-      <div class="wrap">
-        <div class="section-head">
-          <div class="reveal">
+    <!-- 08 VIDEO PROCESS — pinned horizontal filmstrip -->
+    <section class="video pin-section section-deep" id="video" data-min-scroll="2">
+      <div class="pin">
+        <div class="wrap section-head video-head">
+          <div>
             <p class="label mono">08 / Life between the frames</p>
-            <h2 class="display">Raw footage in.<br /><span class="red">A story out.</span></h2>
+            <h2 class="display display-sm">Raw footage in.<br /><span class="grad">A story out.</span></h2>
           </div>
-          <p class="section-intro reveal">For me, video editing is more than just cutting clips and adding music. It's about finding the story hidden inside the footage and giving it the right rhythm, mood, and flow. Here's what happens behind the timeline.</p>
+          <p class="section-intro">For me, video editing is more than just cutting clips and adding music. It's about finding the story hidden inside the footage and giving it the right rhythm, mood, and flow. Here's what happens behind the timeline.</p>
         </div>
-      </div>
 
-      <div class="filmstrip-wrap">
-        <ol class="filmstrip">
-          <li class="frame"><span class="tc mono">00:00:01</span><h3>Know the story.</h3><p class="mono">What are we trying to make people feel?</p><p>I start by understanding the purpose, audience, message, and overall mood of the video.</p></li>
-          <li class="frame"><span class="tc mono">00:00:02</span><h3>Sort the chaos.</h3><p class="mono">Find the moments worth keeping.</p><p>I go through the footage, organize the clips, and pick out the moments that help tell the story.</p></li>
-          <li class="frame"><span class="tc mono">00:00:03</span><h3>Build the story.</h3><p class="mono">Put the pieces together.</p><p>I arrange the footage, create a structure, and build a sequence that feels natural and engaging.</p></li>
-          <li class="frame"><span class="tc mono">00:00:04</span><h3>Find the rhythm.</h3><p class="mono">Feel the flow, not just the cuts.</p><p>Music, timing, pacing, transitions. I bring everything together to create the right mood and energy.</p></li>
-          <li class="frame"><span class="tc mono">00:00:05</span><h3>Add the finishing touches.</h3><p class="mono">The details make the difference.</p><p>Colour adjustments, sound, titles, graphics, and those little details that make the final video feel complete.</p></li>
-          <li class="frame"><span class="tc mono">00:00:06</span><h3>Bring it to life.</h3><p class="mono">One final look before it goes out.</p><p>I review the complete edit, make the final changes, and export it in the required format and quality.</p></li>
-        </ol>
+        <div class="filmstrip-viewport">
+          <ol class="filmstrip" data-track>
+            <li class="frame"><span class="tc mono">00:00:01</span><h3>Know the story.</h3><p class="mono">What are we trying to make people feel?</p><p>I start by understanding the purpose, audience, message, and overall mood of the video.</p></li>
+            <li class="frame"><span class="tc mono">00:00:02</span><h3>Sort the chaos.</h3><p class="mono">Find the moments worth keeping.</p><p>I go through the footage, organize the clips, and pick out the moments that help tell the story.</p></li>
+            <li class="frame"><span class="tc mono">00:00:03</span><h3>Build the story.</h3><p class="mono">Put the pieces together.</p><p>I arrange the footage, create a structure, and build a sequence that feels natural and engaging.</p></li>
+            <li class="frame"><span class="tc mono">00:00:04</span><h3>Find the rhythm.</h3><p class="mono">Feel the flow, not just the cuts.</p><p>Music, timing, pacing, transitions. I bring everything together to create the right mood and energy.</p></li>
+            <li class="frame"><span class="tc mono">00:00:05</span><h3>Add the finishing touches.</h3><p class="mono">The details make the difference.</p><p>Colour adjustments, sound, titles, graphics, and those little details that make the final video feel complete.</p></li>
+            <li class="frame"><span class="tc mono">00:00:06</span><h3>Bring it to life.</h3><p class="mono">One final look before it goes out.</p><p>I review the complete edit, make the final changes, and export it in the required format and quality.</p></li>
+          </ol>
+        </div>
+
+        <div class="wrap film-progress" aria-hidden="true"><span class="film-bar"></span></div>
       </div>
-      <p class="hand quote wrap reveal">A good edit doesn't make you notice the cuts. It makes you forget they're even there.</p>
     </section>
+    <div class="video-quote section-deep">
+      <p class="quote-text wrap reveal">A good edit doesn't make you notice the cuts. It makes you forget they're even there.</p>
+    </div>
 
     <!-- 09 + 10 SOCIALS & CONTACT -->
-    <section class="contact section section-red" id="contact">
+    <section class="contact section section-glow" id="contact">
       <div class="wrap">
         <p class="label mono reveal">10 / Start a conversation</p>
-        <h2 class="contact-title reveal">Got an idea?<br />I've got time<br />for that.</h2>
+        <h2 class="contact-title reveal">Got an idea?<br /><span class="grad">I've got time</span><br />for that.</h2>
         <div class="contact-grid">
           <div class="reveal">
             <p class="lead">A project, a collaboration, a creative opportunity, or just something interesting? My inbox is open. Let's make something happen.</p>
-            <a class="btn btn-cream" href="https://wa.me/919911631998" target="_blank" rel="noopener">Let's talk</a>
+            <a class="btn btn-lg" href="https://wa.me/919911631998" target="_blank" rel="noopener">Let's talk</a>
             <dl class="contact-details mono">
               <div><dt>Email</dt><dd><a href="mailto:rrimi8327@gmail.com">rrimi8327@gmail.com</a></dd></div>
               <div><dt>Location</dt><dd>New Delhi, India</dd></div>
@@ -355,10 +405,10 @@
             <p class="label mono">09 / Elsewhere on the internet</p>
             <h3>Want to see more?</h3>
             <p>The website is just one little corner of my creative world. You can find more about my work and professional journey here.</p>
-            <a class="social-card" href="#" data-todo="linkedin" target="_blank" rel="noopener">
+            <a class="social-card card" href="#" data-todo="linkedin" target="_blank" rel="noopener">
               <span><strong>LinkedIn</strong><em class="mono">Let's connect professionally.</em></span><span class="arrow">&nearr;</span>
             </a>
-            <a class="social-card" href="#" data-todo="behance" target="_blank" rel="noopener">
+            <a class="social-card card" href="#" data-todo="behance" target="_blank" rel="noopener">
               <span><strong>Behance</strong><em class="mono">A closer look at my creative work.</em></span><span class="arrow">&nearr;</span>
             </a>
           </div>
@@ -372,7 +422,7 @@
   <footer class="site-footer">
     <div class="wrap">
       <div class="footer-top">
-        <p class="footer-line">Making things. Breaking patterns.<br />Finding new perspectives.</p>
+        <p class="footer-line">Making things. Breaking patterns.<br /><span class="grad">Finding new perspectives.</span></p>
         <div class="footer-actions">
           <a class="btn" href="https://wa.me/919911631998" target="_blank" rel="noopener">Contact me</a>
           <a class="btn btn-ghost" href="assets/rimpa-resume.pdf" download>Download my resume</a>

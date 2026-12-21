@@ -1,9 +1,11 @@
 (() => {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = window.matchMedia("(pointer: fine)").matches;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-  /* ---------- Mouse trail: a red dot with a tail of shrinking dots ---------- */
+  /* ---------- Mouse trail + spotlight ---------- */
   const cursor = document.querySelector(".cursor");
+  const root = document.documentElement;
   if (cursor && finePointer && !reduceMotion) {
     document.body.classList.add("has-cursor");
     const COUNT = 14;
@@ -18,6 +20,8 @@
 
     window.addEventListener("mousemove", (e) => {
       mx = e.clientX; my = e.clientY;
+      root.style.setProperty("--mx", mx + "px");
+      root.style.setProperty("--my", my + "px");
       if (!visible) {
         visible = true;
         cursor.style.opacity = 1;
@@ -25,15 +29,11 @@
       }
     });
     document.addEventListener("mouseleave", () => { visible = false; cursor.style.opacity = 0; });
-
-    // grow on links/buttons
     document.addEventListener("mouseover", (e) => {
-      cursor.classList.toggle("is-hover", !!e.target.closest("a, button, .project, .service, .step, .frame, .sticker"));
-      cursor.classList.toggle("on-red", !!e.target.closest(".section-red, .menu"));
+      cursor.classList.toggle("is-hover", !!e.target.closest("a, button, .project, .card, .step, .frame, .sticker, .tool"));
     });
 
     const tick = () => {
-      // head follows the mouse closely, each dot follows the one before it
       let px = mx, py = my;
       dots.forEach((d, i) => {
         const ease = i === 0 ? 0.55 : 0.42;
@@ -41,30 +41,33 @@
         d.y += (py - d.y) * ease;
         px = d.x; py = d.y;
       });
-
-      // head stretches in the direction it is moving
       const head = dots[0];
       const vx = head.x - lastX, vy = head.y - lastY;
       lastX = head.x; lastY = head.y;
       const speed = Math.min(Math.hypot(vx, vy), 40);
       const angle = Math.atan2(vy, vx) * 180 / Math.PI;
-      const stretch = 1 + speed / 40;
-      const squash = 1 - speed / 140;
-
       dots.forEach((d, i) => {
         if (i === 0) {
-          d.el.style.transform = `translate(${d.x}px, ${d.y}px) rotate(${angle}deg) scale(${stretch}, ${squash})`;
+          d.el.style.transform = `translate(${d.x}px, ${d.y}px) rotate(${angle}deg) scale(${1 + speed / 40}, ${1 - speed / 140})`;
         } else {
-          const t = 1 - i / COUNT;              // 1 near head → 0 at tail
-          const s = 0.15 + t * 0.7;             // dots get smaller
-          d.el.style.transform = `translate(${d.x}px, ${d.y}px) scale(${s})`;
-          d.el.style.opacity = (t * 0.85).toFixed(2); // and fade out
+          const t = 1 - i / COUNT;
+          d.el.style.transform = `translate(${d.x}px, ${d.y}px) scale(${0.15 + t * 0.7})`;
+          d.el.style.opacity = (t * 0.85).toFixed(2);
         }
       });
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   }
+
+  /* ---------- Card glow follows the mouse ---------- */
+  document.querySelectorAll(".service").forEach((card) => {
+    card.addEventListener("mousemove", (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--cx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--cy", `${e.clientY - r.top}px`);
+    });
+  });
 
   /* ---------- Hero: words drift with the mouse ---------- */
   const hero = document.querySelector(".hero");
@@ -91,7 +94,7 @@
 
   /* ---------- Typewriter: {{ you }} ---------- */
   const typeEl = document.querySelector(".type-text");
-  if (typeEl) {
+  if (typeEl && !reduceMotion) {
     const words = ["you", "stranger", "friend", "creative", "you there"];
     let w = 0, c = words[0].length, deleting = true;
     const step = () => {
@@ -101,7 +104,7 @@
       if (!deleting && c === words[w].length) { deleting = true; return setTimeout(step, 1800); }
       setTimeout(step, deleting ? 55 : 95);
     };
-    if (!reduceMotion) setTimeout(step, 2200);
+    setTimeout(step, 2200);
   }
 
   /* ---------- Menu ---------- */
@@ -116,21 +119,6 @@
   menuBtn.addEventListener("click", () => setMenu(!document.body.classList.contains("menu-open")));
   menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
-
-  /* ---------- Header colour over red sections ---------- */
-  const redSections = [...document.querySelectorAll(".section-red, .section-ink, .site-footer")];
-  let lastScroll = window.scrollY;
-  const checkHeader = () => {
-    // hide header while scrolling down past the hero, show it again on scroll up
-    const now = window.scrollY;
-    document.body.classList.toggle("header-hidden", now > window.innerHeight * 0.6 && now > lastScroll);
-    lastScroll = now;
-    const y = 40;
-    const over = redSections.some((s) => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom >= y; });
-    document.body.classList.toggle("header-on-red", over);
-  };
-  window.addEventListener("scroll", checkHeader, { passive: true });
-  checkHeader();
 
   /* ---------- Reveal on scroll ---------- */
   const io = new IntersectionObserver((entries) => {
@@ -153,7 +141,130 @@
   }));
 
   /* ---------- Links still waiting for a real URL ---------- */
-  document.querySelectorAll('[data-todo], .project-link').forEach((a) => {
+  document.querySelectorAll("[data-todo], .project-link").forEach((a) => {
     if (a.getAttribute("href") === "#") a.addEventListener("click", (e) => e.preventDefault());
   });
+
+  /* =========================================================
+     Pinned sections: vertical scroll drives horizontal movement.
+     The page stays on the section until the last card is shown.
+     ========================================================= */
+
+  // --- Build the Premiere Pro style timeline from the step cards ---
+  const process = document.querySelector(".process");
+  const steps = process ? [...process.querySelectorAll(".step")] : [];
+  const ppTracks = process?.querySelector(".pp-tracks");
+  const ppContent = process?.querySelector(".pp-content");
+  const ppPlayhead = process?.querySelector(".pp-playhead");
+  const ppTc = process?.querySelector(".pp-tc");
+  const N = steps.length;
+  let clipW = 260, playX = 0, v1Clips = [], v2Clips = [];
+
+  const wave = (bars, seed) => {
+    let s = seed, out = "";
+    for (let i = 0; i < bars; i++) {
+      s = (s * 9301 + 49297) % 233280;
+      const h = 3 + (s / 233280) * 20 * (0.6 + 0.4 * Math.sin(i / 5));
+      out += `<rect x="${i * 3}" y="${(26 - h) / 2}" width="2" height="${h.toFixed(1)}"/>`;
+    }
+    return `<svg viewBox="0 0 ${bars * 3} 26" preserveAspectRatio="none">${out}</svg>`;
+  };
+
+  const buildTimeline = () => {
+    if (!ppContent) return;
+    const tw = ppTracks.clientWidth;
+    clipW = Math.max(200, Math.round(tw * 0.34));
+    playX = Math.round(tw * 0.24);
+    ppPlayhead.style.left = playX + "px";
+    const names = steps.map((s) => s.querySelector("h3").textContent.replace(/\.$/, ""));
+    const file = (n, i) => `0${i + 1}_${n.replace(/[^a-z0-9]+/gi, "_").replace(/_$/, "")}.mp4`;
+    const total = playX + N * clipW + tw;
+
+    let ruler = `<div class="pp-ruler" style="width:${total}px">`;
+    for (let i = 0; i <= N; i++) ruler += `<span style="left:${playX + i * clipW}px">00:00:0${i}:00</span>`;
+    ruler += "</div>";
+
+    let v2 = `<div class="pp-row v2" style="width:${total}px">`;
+    let v1 = `<div class="pp-row v1" style="width:${total}px">`;
+    let a1 = `<div class="pp-row a1" style="width:${total}px">`;
+    names.forEach((n, i) => {
+      const x = playX + i * clipW;
+      v2 += `<div class="pp-clip" style="left:${x + 2}px;width:${Math.round(clipW * 0.55)}px">fx Title_0${i + 1}</div>`;
+      v1 += `<div class="pp-clip" style="left:${x + 1}px;width:${clipW - 2}px">${file(n, i)}</div>`;
+      a1 += `<div class="pp-clip" style="left:${x + 1}px;width:${clipW - 2}px">${wave(60, i * 7 + 3)}</div>`;
+    });
+    v2 += "</div>"; v1 += "</div>"; a1 += "</div>";
+    const a2 = `<div class="pp-row a2" style="width:${total}px"><div class="pp-clip" style="left:${playX + 1}px;width:${N * clipW - 2}px">${wave(200, 42)}</div></div>`;
+
+    ppContent.innerHTML = ruler + v2 + v1 + a1 + a2;
+    v1Clips = [...ppContent.querySelectorAll(".v1 .pp-clip")];
+    v2Clips = [...ppContent.querySelectorAll(".v2 .pp-clip")];
+  };
+
+  const pins = [...document.querySelectorAll(".pin-section")].map((sec) => ({
+    sec,
+    track: sec.querySelector("[data-track]"),
+    minScroll: parseFloat(sec.dataset.minScroll || "0"),
+    distance: 0,
+    bar: sec.querySelector(".film-bar"),
+  }));
+
+  const layout = () => {
+    buildTimeline();
+    const vh = window.innerHeight;
+    pins.forEach((p) => {
+      p.distance = Math.max(0, p.track.scrollWidth - p.track.parentElement.clientWidth);
+      const scrollLen = Math.max(p.distance * 1.1, p.minScroll * vh, vh * 0.6);
+      p.sec.style.height = `${vh + scrollLen}px`;
+    });
+    update();
+  };
+
+  let lastIdx = -1;
+  const update = () => {
+    const vh = window.innerHeight;
+    pins.forEach((p) => {
+      const r = p.sec.getBoundingClientRect();
+      const len = p.sec.offsetHeight - vh;
+      const prog = len > 0 ? clamp(-r.top / len, 0, 1) : 0;
+      p.track.style.transform = `translate3d(${-prog * p.distance}px,0,0)`;
+      if (p.bar) p.bar.style.transform = `scaleX(${prog})`;
+
+      if (p.sec === process && ppContent) {
+        ppContent.style.transform = `translate3d(${-prog * N * clipW}px,0,0)`;
+        const secs = prog * N;
+        const ss = Math.min(Math.floor(secs), N);
+        const ff = Math.floor((secs - Math.floor(secs)) * 24);
+        ppTc.textContent = `00:00:${String(ss).padStart(2, "0")}:${String(prog >= 1 ? 0 : ff).padStart(2, "0")}`;
+        const idx = Math.min(N - 1, Math.floor(prog * N));
+        if (idx !== lastIdx) {
+          steps.forEach((s, i) => s.classList.toggle("is-active", i === idx));
+          v1Clips.forEach((c, i) => c.classList.toggle("is-active", i === idx));
+          v2Clips.forEach((c, i) => c.classList.toggle("is-active", i === idx));
+          lastIdx = idx;
+        }
+      }
+    });
+  };
+
+  /* ---------- Header: hide on scroll down, show on scroll up ---------- */
+  let lastScroll = window.scrollY;
+  const checkHeader = () => {
+    const now = window.scrollY;
+    document.body.classList.toggle("header-hidden", now > window.innerHeight * 0.6 && now > lastScroll);
+    lastScroll = now;
+  };
+
+  let ticking = false;
+  window.addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { update(); checkHeader(); ticking = false; });
+  }, { passive: true });
+
+  let resizeT;
+  window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(layout, 150); });
+  layout();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+  window.addEventListener("load", layout);
 })();
