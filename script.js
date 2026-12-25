@@ -202,7 +202,7 @@
     const label = [...filters].find((b) => b.dataset.filter === f)?.textContent || "";
     if (galleryTitle) galleryTitle.textContent = label;
     if (galleryCount) galleryCount.textContent = shown ? plural(shown) : "";
-    if (workGrid) { workGrid.classList.remove("is-switching"); void workGrid.offsetWidth; workGrid.classList.add("is-switching"); }
+    if (workGrid) { workGrid.dataset.view = f; workGrid.classList.remove("is-switching"); void workGrid.offsetWidth; workGrid.classList.add("is-switching"); }
     if (panel) panel.scrollTop = 0;
   };
 
@@ -291,6 +291,7 @@
       ? `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&playsinline=1&modestbranding=1`
       : `https://www.instagram.com/reel/${ig}/embed/`;
     frame.innerHTML = `<iframe src="${src}" title="${btn.getAttribute("aria-label")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    modal.classList.toggle("is-wide", "wide" in btn.dataset);
     lastFocus = btn;
     modal.hidden = false;
     root.classList.add("modal-open");
@@ -304,7 +305,7 @@
     lastFocus?.focus();
     return true;
   };
-  document.querySelectorAll(".vthumb").forEach((b) => b.addEventListener("click", () => openVideo(b)));
+  document.querySelectorAll("button.vthumb").forEach((b) => b.addEventListener("click", () => openVideo(b)));
   modal?.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", closeVideo));
 
   // Esc closes the video first, then the work page

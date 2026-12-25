@@ -546,6 +546,18 @@ html.panel-open, html.modal-open { overflow: hidden; }
 .work-empty { text-align: center; padding: 60px 20px; color: var(--muted); border: 1px dashed var(--line); border-radius: 20px; }
 
 .gallery-title small { white-space: nowrap; }
+/* video page: long videos two across, vertical ones lined up below */
+.is-wide .vthumb { aspect-ratio: 16 / 9; }
+@media (min-width: 761px) {
+  .work-grid[data-view="video"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .work-grid[data-view="video"] .video-card { grid-column: span 2; }
+  .work-grid[data-view="video"] .is-wide { grid-column: span 3; }
+}
+@media (min-width: 1000px) { .work-grid[data-view="video"] .video-card:not(.is-wide) { grid-column: span 1; } }
+@media (max-width: 760px) { .is-wide { grid-column: 1 / -1; } }
+.ig-art svg { margin-top: -88%; }
+.video-card .vclient { font-size: 11.5px; margin-bottom: 0; }
+@media (max-width: 760px) { .video-card .vclient { font-size: 10px; } }
 /* graphic design wall: every row lines up at one height, whatever the image shapes */
 .design-wall { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 40px; }
 .design-wall[hidden] { display: none; }
@@ -588,6 +600,7 @@ html.panel-open, html.modal-open { overflow: hidden; }
 .vmodal[hidden] { display: none; }
 .vmodal-backdrop { position: absolute; inset: 0; background: rgba(5, 4, 10, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: fadeIn .35s ease; }
 .vmodal-box { position: relative; height: min(86svh, 820px); aspect-ratio: 9 / 16; max-width: 100%; animation: popIn .45s var(--ease); }
+.vmodal.is-wide .vmodal-box { height: auto; width: min(1100px, 100vw - 160px, (100svh - 120px) * 16 / 9); aspect-ratio: 16 / 9; }
 .vframe { width: 100%; height: 100%; border-radius: 22px; overflow: hidden; background: #000; border: 1px solid rgba(167, 139, 250, .45); box-shadow: 0 0 80px -10px rgba(139, 92, 246, .8); }
 .vframe iframe { width: 100%; height: 100%; border: 0; display: block; }
 .vmodal-close { position: absolute; top: -8px; right: -60px; width: 46px; height: 46px; border-radius: 50%; font-size: 28px; line-height: 1; color: #fff; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); transition: box-shadow .3s, border-color .3s; }
@@ -602,6 +615,7 @@ html.panel-open, html.modal-open { overflow: hidden; }
   .play::before { left: 20px; top: 16px; border-width: 9px 0 9px 14px; }
   .vmodal-close { top: auto; bottom: -62px; right: 50%; margin-right: -23px; }
   .vmodal-box { height: min(76svh, 820px); }
+  .vmodal.is-wide .vmodal-box { width: 100%; }
 }
 .project.is-hidden { display: none; }
 .project-thumb {
