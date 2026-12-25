@@ -197,6 +197,7 @@
       p.classList.toggle("is-hidden", hide);
       if (!hide) shown++;
     });
+    document.querySelectorAll(".design-wall").forEach((w) => { w.hidden = w.dataset.cat !== f; });
     if (emptyMsg) emptyMsg.hidden = shown > 0;
     const label = [...filters].find((b) => b.dataset.filter === f)?.textContent || "";
     if (galleryTitle) galleryTitle.textContent = label;
@@ -232,7 +233,53 @@
     history.replaceState({ workPanel: btn.dataset.filter }, "", `#work-${btn.dataset.filter}`);
   }));
   panel?.querySelector(".panel-close").addEventListener("click", () => closePanel(false));
-  window.addEventListener("popstate", () => closePanel(true)); // phone/browser back button closes it too
+  window.addEventListener("popstate", () => { closeDesign(); closePanel(true); }); // phone/browser back button closes it too
+
+  /* ---------- Design viewer: full size, arrows, keyboard and swipe ---------- */
+  const lbox = document.querySelector(".lbox");
+  const designs = [...document.querySelectorAll(".dthumb")];
+  let designAt = 0, designOpener = null;
+  const showDesign = (i) => {
+    designAt = (i + designs.length) % designs.length;
+    const src = designs[designAt].querySelector("img"), img = lbox.querySelector("img");
+    img.setAttribute("width", src.getAttribute("width")); img.setAttribute("height", src.getAttribute("height"));
+    img.src = src.src; img.alt = src.alt;
+    const card = designs[designAt].closest(".design");
+    lbox.querySelector(".lbox-title").textContent = card.querySelector(".vtitle").textContent;
+    lbox.querySelector(".lbox-count").textContent = `${designAt + 1} / ${designs.length}`;
+  };
+  const closeDesign = () => {
+    if (!lbox || lbox.hidden) return false;
+    lbox.hidden = true;
+    root.classList.remove("modal-open");
+    designOpener?.focus({ preventScroll: true });
+    return true;
+  };
+  if (lbox) {
+    designs.forEach((b, i) => b.addEventListener("click", () => {
+      designOpener = b;
+      showDesign(i);
+      lbox.hidden = false;
+      root.classList.add("modal-open");
+      lbox.querySelector(".lbox-close").focus();
+    }));
+    lbox.querySelector(".lbox-prev").addEventListener("click", () => showDesign(designAt - 1));
+    lbox.querySelector(".lbox-next").addEventListener("click", () => showDesign(designAt + 1));
+    lbox.querySelectorAll("[data-lclose]").forEach((el) => el.addEventListener("click", closeDesign));
+    document.addEventListener("keydown", (e) => {
+      if (lbox.hidden) return;
+      if (e.key === "ArrowLeft") showDesign(designAt - 1);
+      if (e.key === "ArrowRight") showDesign(designAt + 1);
+    });
+    let sx = null, sy = 0;
+    lbox.addEventListener("touchstart", (e) => { sx = e.touches.length === 1 ? e.touches[0].clientX : null; sy = e.touches[0].clientY; }, { passive: true });
+    lbox.addEventListener("touchend", (e) => {
+      if (sx === null) return;
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) showDesign(designAt + (dx < 0 ? 1 : -1));
+      sx = null;
+    }, { passive: true });
+  }
 
   /* ---------- Video popup ---------- */
   const modal = document.querySelector(".vmodal");
@@ -263,7 +310,7 @@
   // Esc closes the video first, then the work page
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (!closeVideo()) closePanel(false);
+    if (!closeDesign() && !closeVideo()) closePanel(false);
   });
 
   /* ---------- Links still waiting for a real URL ---------- */
