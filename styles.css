@@ -785,7 +785,7 @@ html.panel-open, html.modal-open { overflow: hidden; }
 /* ============ Contact ============ */
 .contact-title { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(60px, 11vw, 176px); line-height: .9; margin-bottom: 70px; }
 .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 100px); }
-.contact .btn { margin: 8px 0 34px; }
+.contact-actions { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0 34px; }
 .contact-details div { display: flex; gap: 20px; padding: 14px 0; border-top: 1px solid var(--line); }
 .contact-details dt { width: 90px; text-transform: uppercase; font-size: 12px; color: var(--muted); padding-top: 3px; }
 .contact-details dd { margin: 0; }

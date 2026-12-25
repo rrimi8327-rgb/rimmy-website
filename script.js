@@ -314,6 +314,15 @@
     if (!closeDesign() && !closeVideo()) closePanel(false);
   });
 
+  /* ---------- Contact me: Gmail in a new tab on computers, the phone's own mail app on phones ---------- */
+  if (matchMedia("(hover: none) and (pointer: coarse)").matches) {
+    document.querySelectorAll("[data-mail]").forEach((a) => {
+      const q = new URL(a.href).searchParams;
+      a.href = `mailto:${q.get("to")}?subject=${encodeURIComponent(q.get("su"))}`;
+      a.removeAttribute("target");
+    });
+  }
+
   /* ---------- Links still waiting for a real URL ---------- */
   document.querySelectorAll("[data-todo], .project-link").forEach((a) => {
     if (a.getAttribute("href") === "#") a.addEventListener("click", (e) => e.preventDefault());
