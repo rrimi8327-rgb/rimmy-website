@@ -156,15 +156,37 @@
     });
   });
 
-  // card animations only run while the cards are on screen
-  const arts = document.querySelectorAll(".art");
-  if (reduceMotion) arts.forEach((a) => { a.pauseAnimations?.(); a.setCurrentTime?.(5); });
-  else if ("IntersectionObserver" in window) {
-    const artIO = new IntersectionObserver((entries) => entries.forEach((en) => {
-      en.target.classList.toggle("is-off", !en.isIntersecting);
-      if (en.isIntersecting) en.target.unpauseAnimations?.(); else en.target.pauseAnimations?.();
-    }));
-    arts.forEach((a) => artIO.observe(a));
+  // One card is "on" at a time: the light walks 01 to 04 on its own, and goes to whichever card is hovered or focused.
+  const cats = document.querySelector(".work-cats");
+  if (cats && !reduceMotion && "IntersectionObserver" in window) {
+    const cards = [...cats.querySelectorAll(".cat-card")];
+    const STEP = 5200;
+    let current = -1, timer = 0, held = false, visible = false;
+    const play = (i) => {
+      cards.forEach((c) => c.classList.remove("is-on"));
+      void cats.offsetWidth; // restart the picture from its first frame
+      current = i;
+      cards[i].classList.add("is-on");
+      cards[i].querySelectorAll("animateMotion").forEach((m) => m.beginElement?.());
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (root.classList.contains("panel-open")) return;
+        play(held ? current : (current + 1) % cards.length);
+      }, STEP);
+    };
+    const hold = (i) => { held = true; if (i !== current) play(i); };
+    cards.forEach((c, i) => {
+      c.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold(i); });
+      c.addEventListener("pointerleave", () => { held = false; });
+      c.addEventListener("focus", () => { if (c.matches(":focus-visible")) hold(i); });
+      c.addEventListener("blur", () => { held = false; });
+    });
+    new IntersectionObserver(([en]) => {
+      if (en.isIntersecting === visible) return;
+      visible = en.isIntersecting;
+      cats.classList.toggle("is-live", visible);
+      if (visible) play(Math.max(current, 0)); else clearInterval(timer);
+    }, { threshold: 0.35 }).observe(cats);
   }
 
   const showCategory = (f) => {
